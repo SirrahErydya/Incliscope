@@ -17,13 +17,13 @@ pip install -r requirements.txt
 Find the blueprint config files in the config folder and edit your data paths.
 To train a model on a preprocessed and augmented dataset, use the following command.
 ```
-python −m incliscope.main fit −c configs/config.yaml
+python −m incliscope.main fit −c configs/training.yaml
 ```
 
 To run the software with an existing model on a preprocessed test
 set, use the command
 ```
-python −m incliscope.main test −c configs/config.yaml −−ckpt_path model.ckpt
+python −m incliscope.main test −c configs/config.yaml −−ckpt_path MODELS/model.mdl
 ```
 
 ## Citation

@@ -1,0 +1,67 @@
+seed_everything: 42
+
+data:
+  class_path: incliscope.data.IllustrisDataModule
+  init_args:
+    batch_size: 128
+    num_workers: 5
+    training_path: # Path to preprocessed training data here
+    validation_path: # Path to preprocessed validation data here
+    test_path: # Path to preprocessed testing data here
+
+model:
+  class_path: incliscope.models.ConvolutionalMDInclinationPredictor
+  init_args:
+    convolutions:
+      class_path: incliscope.models.PoolingCNN
+      init_args:
+        input_size: 128
+        num_channels: 3
+        out_channels: 16
+    hidden_dim: 128
+    loss_function: crps
+    num_weights: 3
+    output_size: 1
+    sigma_min: 0.01
+    plot: False
+    photometry: False
+
+trainer:
+  max_epochs: 2000
+  accelerator: gpu
+  devices: 8
+  precision: 32
+  logger:
+    class_path: lightning.pytorch.loggers.tensorboard.TensorBoardLogger
+    init_args:
+      save_dir: ./lightning_logs/
+      name: Training
+      version: # Log File name here
+  callbacks:
+    - class_path: lightning.pytorch.callbacks.ModelCheckpoint
+      init_args:
+        monitor: train_loss
+        dirpath: ./MODELS/
+        filename: # Model name here
+        save_top_k: -1
+        mode: min
+        every_n_epochs: 1
+        enable_version_counter: False
+    - class_path: lightning.pytorch.callbacks.EarlyStopping
+      init_args:
+        monitor: validation_loss
+        min_delta: 1e-03
+        patience: 50
+        mode: min
+    - class_path: incliscope.callbacks.DiagnosticVisualizationCallback
+
+
+optimizer:
+  class_path: torch.optim.AdamW
+  init_args:
+    lr: 1e-5
+    betas:
+      - 0.9
+      - 0.999
+    weight_decay: 1e-01
+

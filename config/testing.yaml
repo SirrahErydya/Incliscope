@@ -1,0 +1,54 @@
+# You can do the test with the training.yaml as well
+# This is a shortcut, if you don't want to load the full training set
+seed_everything: 42
+
+data:
+  class_path: incliscope.data.IllustrisDataModule
+  init_args:
+    batch_size: 64
+    num_workers: 8
+    training_path:  # TEST data path here
+    validation_path: # And here
+    test_path: # And here as well
+
+model:
+  class_path: incliscope.models.ConvolutionalMDInclinationPredictor
+  init_args:
+    convolutions:
+      class_path: incliscope.models.PoolingCNN
+      init_args:
+        input_size: 128
+        num_channels: 3
+        out_channels: 16
+    hidden_dim: 128
+    loss_function: crps
+    num_weights: 3
+    output_size: 1
+    sigma_min: 0.01
+    plot: True
+    photometry: True
+
+trainer:
+  max_epochs: 200
+  accelerator: gpu
+  devices: 1
+  precision: 16
+  logger:
+    class_path: lightning.pytorch.loggers.tensorboard.TensorBoardLogger
+    init_args:
+      save_dir: ./lightning_logs/
+      name: # Log file name
+  callbacks:
+    - class_path: incliscope.callbacks.DiagnosticVisualizationCallback
+
+
+optimizer:
+  class_path: torch.optim.Adam
+  init_args:
+    lr: 1e-3
+    betas:
+      - 0.5
+      - 0.999
+    weight_decay: 1e-04
+
+
